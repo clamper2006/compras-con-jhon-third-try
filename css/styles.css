@@ -668,6 +668,16 @@ a {
 .card-media[data-cat="limpieza"] { --cat-a: var(--cat-limpieza-a); --cat-b: var(--cat-limpieza-b); }
 .card-media[data-cat="snacks"] { --cat-a: var(--cat-snacks-a); --cat-b: var(--cat-snacks-b); }
 
+.card-emoji {
+    position: relative;
+    z-index: 1;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+    font-size: clamp(3.2rem, 11vw, 4.6rem);
+    line-height: 1;
+    filter: drop-shadow(0 6px 10px rgba(15, 17, 21, 0.18));
+    user-select: none;
+    pointer-events: none;
+}
 .card-mono {
     position: relative;
     z-index: 1;
@@ -1063,6 +1073,14 @@ a {
     color: rgba(15, 17, 21, 0.74);
     user-select: none;
 }
+.cart-item-media .cart-emoji {
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+    font-size: 1.7rem;
+    line-height: 1;
+    letter-spacing: 0;
+    font-weight: 400;
+}
+
 
 .cart-item-media[data-cat="basicos"] { --cat-a: var(--cat-basicos-a); --cat-b: var(--cat-basicos-b); }
 .cart-item-media[data-cat="proteinas"] { --cat-a: var(--cat-proteinas-a); --cat-b: var(--cat-proteinas-b); }

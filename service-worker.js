@@ -2,7 +2,7 @@
 // v3: red primero para todo lo del mismo origen (evita mezclar archivos viejos
 // de caché con HTML nuevo), caché como respaldo para uso sin internet.
 
-const CACHE_VERSION = 'v3.0.0';
+const CACHE_VERSION = 'v4.0.0';
 const CACHE_NAME = 'compras-con-jhon-' + CACHE_VERSION;
 
 // Base path dinámica: funciona tanto en localhost como en GitHub Pages
@@ -10,7 +10,7 @@ const BASE_PATH = self.location.pathname.replace('/service-worker.js', '');
 
 // Archivos para precachear (rutas relativas a la base, con la misma versión
 // que usa index.html para que las URLs coincidan)
-const V = '?v=3';
+const V = '?v=4';
 const STATIC_FILES = [
     BASE_PATH + '/',
     BASE_PATH + '/index.html',
