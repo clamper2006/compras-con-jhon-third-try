@@ -1,58 +1,42 @@
-// ─── Motor de precios dinámicos ───────────────────────────────────────────────
+// ─── Motor de precios ────────────────────────────────────────────────────────
+// El precio en USD sale del margen por categoría + tarifa fija.
+// El precio en Bs lo da siempre la tasa vigente del BCV (RateService).
 
 const MARGINS = {
-    "Básicos":      0.18,
-    "Proteínas":    0.22,
-    "Limpieza":     0.25,
-    "Snacks":       0.28,
-    "Refrigerados": 0.20,
+    'Básicos':      0.18,
+    'Proteínas':    0.22,
+    'Limpieza':     0.25,
+    'Snacks':       0.28,
+    'Refrigerados': 0.20,
 };
 
 const SECURITY_FEE = 0.03; // USD fijo por producto
 
-const DEFAULT_EXCHANGE_RATE = 38;
-
-// ─── Gestión de configuración (localStorage) ─────────────────────────────────
-
-function getExchangeRate() {
-    return parseFloat(localStorage.getItem('ccj_exchange_rate')) || DEFAULT_EXCHANGE_RATE;
-}
-
-function setExchangeRate(rate) {
-    const r = parseFloat(rate);
-    if (isNaN(r) || r <= 0) return false;
-    localStorage.setItem('ccj_exchange_rate', r);
-    return true;
-}
-
-function getGlobalMarginOverride() {
-    const v = localStorage.getItem('ccj_global_margin');
-    return v !== null ? parseFloat(v) : null;
-}
-
-function setGlobalMarginOverride(margin) {
-    const m = parseFloat(margin);
-    if (isNaN(m) || m < 0) return false;
-    localStorage.setItem('ccj_global_margin', m);
-    return true;
-}
-
-function clearGlobalMarginOverride() {
-    localStorage.removeItem('ccj_global_margin');
-}
-
-// ─── Cálculo de precio ────────────────────────────────────────────────────────
-
 /**
- * Calcula precioVentaUSD = basePriceUSD × (1 + margen) + 0.03
- * @param {Object} product  - producto con basePriceUSD y category
- * @returns {{ usd: number, bs: number, margin: number, rate: number }}
+ * Precio de venta en USD de un producto.
+ * @param {Object} product
+ * @returns {{ usd: number, margin: number }}
  */
 function calcPrice(product) {
-    const globalOverride = getGlobalMarginOverride();
-    const margin = globalOverride !== null ? globalOverride : (MARGINS[product.category] ?? 0.18);
-    const usd    = product.basePriceUSD * (1 + margin) + SECURITY_FEE;
-    const rate   = getExchangeRate();
-    const bs     = usd * rate;
-    return { usd, bs, margin, rate };
+    const margin = MARGINS[product.category] ?? 0.18;
+    const usd = product.basePriceUSD * (1 + margin) + SECURITY_FEE;
+    return { usd, margin };
+}
+
+/**
+ * Precio en Bs a la tasa vigente.
+ * @param {number} usd
+ * @returns {number}
+ */
+function usdToBs(usd) {
+    return usd * RateService.getState().usd;
+}
+
+/**
+ * Devuelve el producto con sus precios ya calculados.
+ * @param {Object} product
+ */
+function pricedProduct(product) {
+    const { usd } = calcPrice(product);
+    return { ...product, priceUSD: usd, priceBS: usdToBs(usd) };
 }

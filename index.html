@@ -2,457 +2,278 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Compras con Jhon - Tu tienda de delivery local">
-    <meta name="theme-color" content="#6366f1">
-    <title>🛒 Compras con Jhon</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Compras con Jhon — tu mercado venezolano con precios en dólares y bolívares actualizados con la tasa oficial del BCV.">
+    <meta name="theme-color" content="#0F1115">
+    <title>Compras con Jhon · Tu mercado, sin salir de casa</title>
+
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
-    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="icon" href="assets/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
+    <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
 
-    <!-- Header -->
-    <header class="header">
-        <div class="container">
-            <div class="header-content">
-                <h1 class="logo">🛒 Compras con Jhon</h1>
-                <div id="rateBanner" class="rate-banner">💱 Tasa: 1 USD = 38.00 Bs</div>
-                <button class="cart-button" id="cartBtn">
-                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 2L11 8M15 8L17 2M4 8h16l-1 13H5L4 8z"/>
-                    </svg>
-                    <span class="cart-badge" id="cartBadge" style="display:none">0</span>
-                </button>
+    <!-- ── Header ─────────────────────────────────────────────────────────── -->
+    <header class="site-header" id="siteHeader">
+        <div class="header-inner">
+            <a class="brand" href="#top" aria-label="Compras con Jhon, inicio">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 7h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 7Z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg></span>
+                <span class="brand-text">Compras<em>con Jhon</em></span>
+            </a>
+
+            <div class="rate-pill" id="ratePill" role="status" aria-live="polite" data-state="stale">
+                <span class="rate-dot" id="rateDot" aria-hidden="true"></span>
+                <span class="rate-text" id="rateText">Cargando tasa…</span>
             </div>
+
+            <button class="icon-btn cart-btn" id="cartBtn" type="button" aria-label="Abrir carrito">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 7Z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>
+                <span class="cart-badge" id="cartBadge" hidden>0</span>
+            </button>
         </div>
     </header>
 
-    <!-- Main -->
-    <main class="main-content">
-        <div class="container">
-            <!-- Categorías -->
-            <div class="categories">
-                <button class="category-btn active" data-category="all">Todos</button>
-                <button class="category-btn" data-category="Básicos">Básicos</button>
-                <button class="category-btn" data-category="Proteínas">Proteínas</button>
-                <button class="category-btn" data-category="Refrigerados">Refrigerados</button>
-                <button class="category-btn" data-category="Limpieza">Limpieza</button>
-                <button class="category-btn" data-category="Snacks">Snacks</button>
+    <main id="top">
+        <!-- ── Hero ───────────────────────────────────────────────────────── -->
+        <section class="hero" aria-labelledby="heroTitle">
+            <div class="hero-inner">
+                <p class="hero-eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Delivery local · Venezuela</p>
+
+                <h1 class="hero-title" id="heroTitle">
+                    <span class="line"><span>Tu mercado,</span></span>
+                    <span class="line"><span>sin salir de casa.</span></span>
+                </h1>
+
+                <p class="hero-sub">Productos de la despensa venezolana, con precios en dólares y en bolívares actualizados con la tasa oficial del BCV. Pides por WhatsApp y te llega a la puerta.</p>
+
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#catalogo">
+                        Ver catálogo
+                        <span class="arrow" aria-hidden="true">→</span>
+                    </a>
+                    <a class="btn btn-ghost" href="#como-funciona">Cómo funciona</a>
+                </div>
+
+                <div class="hero-rate" id="heroRate">
+                    <div class="hero-rate-main">
+                        <span class="hero-rate-label">Tasa oficial BCV</span>
+                        <span class="hero-rate-value" id="heroRateValue">Bs —</span>
+                    </div>
+                    <div class="hero-rate-meta">
+                        <span class="hero-rate-date" id="heroRateDate">—</span>
+                        <span class="hero-rate-badge" id="heroRateBadge" data-state="stale">Tasa oficial BCV</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Catálogo ───────────────────────────────────────────────────── -->
+        <section class="catalog" id="catalogo" aria-labelledby="catalogTitle">
+            <div class="catalog-head">
+                <h2 id="catalogTitle">Catálogo</h2>
+                <p class="result-count" id="resultCount" aria-live="polite">30 productos</p>
             </div>
 
-            <!-- Productos -->
-            <div class="products-grid" id="productsGrid"></div>
-        </div>
+            <div class="search-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="searchInput" type="search" placeholder="Buscar harina, queso, café…" aria-label="Buscar productos" autocomplete="off">
+                <button class="search-clear" id="searchClear" type="button" aria-label="Limpiar búsqueda">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="chips" id="chips" role="tablist" aria-label="Categorías"></div>
+
+            <div class="grid" id="productsGrid"></div>
+
+            <div class="empty" id="emptyState" hidden>
+                <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+                <p class="empty-title">No encontramos ese producto</p>
+                <p class="empty-sub">Prueba con otra palabra o cambia de categoría.</p>
+            </div>
+        </section>
+
+        <!-- ── Cómo funciona ──────────────────────────────────────────────── -->
+        <section class="how" id="como-funciona" aria-labelledby="howTitle">
+            <h2 id="howTitle">Cómo funciona</h2>
+            <ol class="how-list">
+                <li class="how-step">
+                    <span class="how-num">01</span>
+                    <h3>Elige tus productos</h3>
+                    <p>Arma tu carrito con lo que necesites. Los precios en Bs se calculan con la tasa del día.</p>
+                </li>
+                <li class="how-step">
+                    <span class="how-num">02</span>
+                    <h3>Envía el pedido</h3>
+                    <p>Un toque y se abre WhatsApp con el resumen listo: productos, cantidades y total.</p>
+                </li>
+                <li class="how-step">
+                    <span class="how-num">03</span>
+                    <h3>Recibe en tu puerta</h3>
+                    <p>Confirmamos disponibilidad y coordinamos la entrega por WhatsApp.</p>
+                </li>
+            </ol>
+        </section>
     </main>
 
-    <!-- Cart Sidebar -->
-    <div class="cart-sidebar" id="cartSidebar">
-        <div class="cart-header">
-            <h2>🛒 Mi Carrito</h2>
-            <button class="close-cart" id="closeCartBtn">✕</button>
-        </div>
-        <div class="cart-items" id="cartItems">
-            <div class="empty-cart">
-                <p>Tu carrito está vacío</p>
-                <p class="empty-cart-subtitle">¡Agrega productos para comenzar!</p>
+    <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 7h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 7Z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg></span>
+                <span class="brand-text">Compras<em>con Jhon</em></span>
+            </div>
+            <p class="footer-note">Precios en bolívares calculados con la tasa oficial del BCV. Proyecto de prueba.</p>
+            <div class="footer-links">
+                <button class="link-btn" type="button" data-modal="aboutModal">Acerca de</button>
+                <button class="link-btn" type="button" data-modal="helpModal">Ayuda</button>
+                <button class="link-btn" type="button" data-modal="tutorialModal">Cómo pedir</button>
             </div>
         </div>
-        <div class="cart-footer">
-            <div class="cart-total">
-                <span>Total USD:</span>
-                <span class="total-amount" id="totalAmount">$0.00</span>
-            </div>
-            <div class="cart-total cart-total-bs">
-                <span>Total Bs:</span>
-                <span class="total-amount" id="totalAmountBS">Bs 0.00</span>
-            </div>
-            <button class="btn-primary btn-checkout" id="checkoutBtn" disabled>
-                📱 Enviar Pedido por WhatsApp
+    </footer>
+
+    <!-- ── Scrim + Carrito ────────────────────────────────────────────────── -->
+    <div class="scrim" id="scrim" hidden></div>
+
+    <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Carrito de compras">
+        <div class="cart-head">
+            <h2>Tu carrito</h2>
+            <button class="icon-btn cart-close" id="cartClose" type="button" aria-label="Cerrar carrito">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
         </div>
-    </div>
 
-    <!-- Panel Admin (oculto, triple-click en logo) -->
-    <div class="admin-panel" id="adminPanel">
-        <div class="admin-content">
-            <h3>⚙️ Panel Administrador</h3>
-            <p class="admin-hint">Triple-click en el logo para abrir</p>
-
-            <label>Tasa de cambio (Bs por 1 USD)</label>
-            <input type="number" id="adminRateInput" step="0.01" min="1" placeholder="Ej: 38">
-
-            <label>Margen global % (dejar vacío = por categoría)</label>
-            <div class="admin-margin-row">
-                <input type="number" id="adminMarginInput" step="1" min="0" max="100" placeholder="Ej: 20">
-                <button id="adminMarginReset" class="btn-outline">Resetear</button>
+        <div class="cart-body">
+            <div class="cart-empty" id="cartEmpty">
+                <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 7h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 7Z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg></span>
+                <p class="empty-title">Tu carrito está vacío</p>
+                <p class="empty-sub">Agrega productos del catálogo para empezar.</p>
             </div>
+            <ul class="cart-items" id="cartItems"></ul>
+        </div>
 
-            <div class="admin-info">
-                <small>Márgenes por defecto:<br>
-                Básicos 18% · Proteínas 22% · Limpieza 25% · Snacks 28% · Refrigerados 20%<br>
-                + Fondo de seguridad: $0.03 por producto</small>
+        <div class="cart-footer" id="cartFooter" hidden>
+            <div class="cart-totals">
+                <div class="cart-total-row">
+                    <span>Total</span>
+                    <strong id="cartTotalUsd">$0.00</strong>
+                </div>
+                <div class="cart-total-row cart-total-bs">
+                    <span>En bolívares</span>
+                    <strong id="cartTotalBs">Bs 0,00</strong>
+                </div>
             </div>
+            <button class="btn btn-whatsapp" id="checkoutBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z"/><path d="M8.5 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-1.8-1.3-2.3-2.3l1-1-1-2-1.2 1.3Z"/></svg>
+                Pedir por WhatsApp
+            </button>
+            <button class="link-btn cart-clear" id="clearCartBtn" type="button">Vaciar carrito</button>
+        </div>
+    </aside>
 
-            <div class="admin-actions">
-                <button id="adminSaveBtn" class="btn-primary">💾 Guardar</button>
-                <button id="adminCancelBtn" class="btn-outline">Cancelar</button>
-            </div>
+    <!-- ── Modales ────────────────────────────────────────────────────────── -->
+    <div class="modal" id="tutorialModal" hidden role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+        <div class="modal-card">
+            <button class="icon-btn modal-close" type="button" data-close-modal aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <p class="modal-eyebrow">Bienvenido</p>
+            <h2 id="tutorialTitle">Pedir es así de fácil</h2>
+            <ol class="tutorial-steps">
+                <li>
+                    <span class="tutorial-num">1</span>
+                    <div>
+                        <h3>Elige tus productos</h3>
+                        <p>Toca el <strong>+</strong> en cada producto para agregarlo al carrito.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="tutorial-num">2</span>
+                    <div>
+                        <h3>Revisa tu carrito</h3>
+                        <p>Verás el total en dólares y en bolívares con la tasa del día.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="tutorial-num">3</span>
+                    <div>
+                        <h3>Envía por WhatsApp</h3>
+                        <p>El mensaje se arma solo con tu pedido. Nosotros confirmamos y coordinamos la entrega.</p>
+                    </div>
+                </li>
+            </ol>
+            <button class="btn btn-primary btn-block" type="button" data-close-modal>Entendido</button>
         </div>
     </div>
 
-    <!-- Overlay -->
-    <div class="overlay" id="overlay"></div>
+    <div class="modal" id="aboutModal" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <div class="modal-card">
+            <button class="icon-btn modal-close" type="button" data-close-modal aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <p class="modal-eyebrow">Acerca de</p>
+            <h2 id="aboutTitle">Compras con Jhon</h2>
+            <p>Tu mercado venezolano de confianza, ahora en una app. Trabajamos con productos de la despensa diaria y precios actualizados con la tasa oficial del Banco Central de Venezuela.</p>
+            <p>Este es un proyecto de prueba: los pedidos se coordinan por WhatsApp y los precios son de referencia.</p>
+        </div>
+    </div>
 
-    <!-- Bottom Nav -->
-    <nav class="bottom-nav">
-        <button class="nav-item active">
-            <svg width="24" height="24" fill="currentColor">
-                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
-            </svg>
+    <div class="modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="modal-card">
+            <button class="icon-btn modal-close" type="button" data-close-modal aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <p class="modal-eyebrow">Ayuda</p>
+            <h2 id="helpTitle">Preguntas frecuentes</h2>
+            <dl class="faq">
+                <dt>¿Cómo se calcula el precio en bolívares?</dt>
+                <dd>Con la tasa oficial del BCV que se actualiza automáticamente. El precio en Bs que ves es el vigente al momento de abrir la app.</dd>
+                <dt>¿Cómo hago un pedido?</dt>
+                <dd>Agrega productos al carrito, abre el carrito y toca «Pedir por WhatsApp». El mensaje se arma solo.</dd>
+                <dt>¿Puedo usar la app sin internet?</dt>
+                <dd>Sí. El catálogo y tu carrito quedan guardados. Si no hay conexión, se usa la última tasa conocida.</dd>
+                <dt>¿Los precios son finales?</dt>
+                <dd>Son de referencia. Confirmamos disponibilidad y total por WhatsApp antes de la entrega.</dd>
+            </dl>
+        </div>
+    </div>
+
+    <!-- ── Bottom nav (móvil) ─────────────────────────────────────────────── -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+        <a href="#top" class="bottom-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/></svg>
             <span>Inicio</span>
-        </button>
-        <button class="nav-item" id="bottomCartBtn">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 2L11 8M15 8L17 2M4 8h16l-1 13H5L4 8z"/>
-            </svg>
+        </a>
+        <a href="#catalogo" class="bottom-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 9h16"/></svg>
+            <span>Catálogo</span>
+        </a>
+        <a href="#cart" class="bottom-link" id="bottomCart">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 7Z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>
             <span>Carrito</span>
-            <span class="nav-badge" id="navBadge" style="display:none">0</span>
-        </button>
-        <button class="nav-item nav-item-info" id="aboutNavBtn">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="8" x2="12" y2="8" stroke-width="3" stroke-linecap="round"/>
-                <line x1="12" y1="12" x2="12" y2="16"/>
-            </svg>
-            <span>Acerca de</span>
-        </button>
-        <button class="nav-item nav-item-info" id="faqNavBtn">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-                <line x1="12" y1="17" x2="12.01" y2="17" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-            <span>Ayuda</span>
-        </button>
+        </a>
+        <a href="#como-funciona" class="bottom-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+            <span>Cómo</span>
+        </a>
     </nav>
 
-    <!-- Toast -->
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <!-- Tutorial de primer uso -->
-    <div class="tut-overlay" id="tutorialOverlay">
-        <div class="tut-modal">
-
-            <!-- Indicador de pasos -->
-            <div class="tut-dots">
-                <span class="tut-dot active" id="tutDot1"></span>
-                <span class="tut-dot" id="tutDot2"></span>
-                <span class="tut-dot" id="tutDot3"></span>
-            </div>
-
-            <!-- Paso 1 · Registro -->
-            <div class="tut-step active" id="tutStep1">
-                <div class="tut-icon">👋</div>
-                <h2 class="tut-title">¡Bienvenido!</h2>
-                <p class="tut-subtitle">Cuéntanos sobre ti para personalizar tu experiencia.</p>
-                <div class="tut-form">
-                    <div class="tut-field">
-                        <label for="tutName">Nombre completo</label>
-                        <input type="text" id="tutName" placeholder="Ej: María García" autocomplete="name">
-                    </div>
-                    <div class="tut-field">
-                        <label for="tutPhone">Teléfono</label>
-                        <input type="tel" id="tutPhone" placeholder="Ej: 0412-1234567" autocomplete="tel">
-                    </div>
-                    <div class="tut-field">
-                        <label for="tutEmail">Correo electrónico</label>
-                        <input type="email" id="tutEmail" placeholder="tu@email.com" autocomplete="email">
-                    </div>
-                </div>
-                <button class="tut-btn-primary" id="tutNext1">Continuar <span>→</span></button>
-            </div>
-
-            <!-- Paso 2 · Perfil del repartidor -->
-            <div class="tut-step" id="tutStep2">
-                <div class="tut-icon">🚙</div>
-                <h2 class="tut-title">Tu repartidor</h2>
-                <p class="tut-subtitle">Conoce a quien lleva tus compras hasta la puerta.</p>
-                <div class="tut-profile-card">
-                    <div class="tut-avatar">
-                        <span>👨</span>
-                    </div>
-                    <h3 class="tut-profile-name">Jhon Ling Quintero</h3>
-                    <div class="tut-profile-details">
-                        <div class="tut-detail-row">
-                            <span class="tut-detail-icon">🪪</span>
-                            <span>Cédula: <strong>V-13.801.567</strong></span>
-                        </div>
-                        <div class="tut-detail-row">
-                            <span class="tut-detail-icon">📍</span>
-                            <span>Av. Principal, Casa #42, Valencia</span>
-                        </div>
-                        <div class="tut-detail-row">
-                            <span class="tut-detail-icon">🚙</span>
-                            <span>Jeep · Placa AB123CD</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="tut-btn-row">
-                    <button class="tut-btn-outline" id="tutBack2">← Atrás</button>
-                    <button class="tut-btn-primary" id="tutNext2">Continuar <span>→</span></button>
-                </div>
-            </div>
-
-            <!-- Paso 3 · Guía de uso -->
-            <div class="tut-step" id="tutStep3">
-                <div class="tut-icon">📱</div>
-                <h2 class="tut-title">¿Cómo funciona?</h2>
-                <p class="tut-subtitle">En tres sencillos pasos tienes tus compras en casa.</p>
-                <div class="tut-guide">
-                    <div class="tut-guide-item">
-                        <span class="tut-guide-num">1</span>
-                        <div class="tut-guide-text">
-                            <strong>Elige tus productos</strong>
-                            <p>Navega por las categorías y pulsa <em>Agregar</em> en lo que necesites.</p>
-                        </div>
-                    </div>
-                    <div class="tut-guide-item">
-                        <span class="tut-guide-num">2</span>
-                        <div class="tut-guide-text">
-                            <strong>Revisa tu carrito</strong>
-                            <p>Ajusta cantidades y consulta el total en USD y Bolívares al instante.</p>
-                        </div>
-                    </div>
-                    <div class="tut-guide-item">
-                        <span class="tut-guide-num">3</span>
-                        <div class="tut-guide-text">
-                            <strong>Envía el pedido</strong>
-                            <p>Pulsa <em>Enviar por WhatsApp</em> y Jhon recibe tu lista al momento.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="tut-btn-row">
-                    <button class="tut-btn-outline" id="tutBack3">← Atrás</button>
-                    <button class="tut-btn-primary tut-btn-finish" id="tutFinish">¡Comenzar! 🛒</button>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- ══════════════════════════════════════════════════════════
-         MODAL: ACERCA DE
-         ══════════════════════════════════════════════════════════ -->
-    <div class="info-overlay" id="aboutOverlay" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
-        <div class="info-modal">
-            <div class="info-modal-header">
-                <h2 id="aboutTitle">👨‍💻 Acerca de</h2>
-                <button class="info-modal-close" id="aboutCloseBtn" aria-label="Cerrar">✕</button>
-            </div>
-            <div class="info-modal-body">
-                <!-- Hero del desarrollador -->
-                <div class="about-hero">
-                    <div class="about-avatar">👨</div>
-                    <div class="about-name">Jhon Ling Quintero</div>
-                    <div class="about-role">Desarrollador &amp; Repartidor</div>
-                    <p class="about-bio">
-                        Emprendedor tecnológico de Valencia, Venezuela. Diseñé esta app para simplificar las compras de delivery local, combinando tecnología accesible con un servicio confiable y personalizado.
-                    </p>
-                </div>
-
-                <div class="about-divider"></div>
-
-                <!-- Datos de contacto -->
-                <div class="about-info-list">
-                    <div class="about-info-item">
-                        <span class="about-info-icon">🪪</span>
-                        <div>
-                            <strong>Cédula</strong>
-                            V-13.801.567
-                        </div>
-                    </div>
-                    <div class="about-info-item">
-                        <span class="about-info-icon">📍</span>
-                        <div>
-                            <strong>Ubicación</strong>
-                            Av. Principal, Casa #42, Valencia, Venezuela
-                        </div>
-                    </div>
-                    <div class="about-info-item">
-                        <span class="about-info-icon">🚙</span>
-                        <div>
-                            <strong>Vehículo</strong>
-                            Jeep · Placa AB123CD
-                        </div>
-                    </div>
-                    <div class="about-info-item">
-                        <span class="about-info-icon">📱</span>
-                        <div>
-                            <strong>WhatsApp de contacto</strong>
-                            +58 412-123-4567
-                        </div>
-                    </div>
-                </div>
-
-                <div class="about-divider"></div>
-
-                <!-- Badge de la app -->
-                <div class="about-app-badge">
-                    <div class="about-app-icon">🛒</div>
-                    <div class="about-app-info">
-                        <h4>Compras con Jhon</h4>
-                        <p>PWA v5 · Hecho con ❤️ en Venezuela</p>
-                        <p>© 2025 Jhon Ling Quintero — Todos los derechos reservados</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ══════════════════════════════════════════════════════════
-         MODAL: AYUDA / FAQ
-         ══════════════════════════════════════════════════════════ -->
-    <div class="info-overlay" id="faqOverlay" role="dialog" aria-modal="true" aria-labelledby="faqTitle">
-        <div class="info-modal">
-            <div class="info-modal-header">
-                <h2 id="faqTitle">❓ Ayuda / Preguntas frecuentes</h2>
-                <button class="info-modal-close" id="faqCloseBtn" aria-label="Cerrar">✕</button>
-            </div>
-            <div class="info-modal-body">
-                <p class="faq-intro">
-                    Aquí encontrarás respuestas a las dudas más comunes. Si necesitas más ayuda, contáctanos por WhatsApp.
-                </p>
-                <div class="faq-list">
-
-                    <!-- Pregunta 1 -->
-                    <div class="faq-item" data-faq="1">
-                        <button class="faq-question" aria-expanded="false">
-                            <span class="faq-question-text">¿Cómo hago un pedido?</span>
-                            <span class="faq-chevron">▼</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>Navega por las categorías de productos, pulsa <strong>Agregar</strong> en los artículos que desees y ajusta las cantidades desde el carrito. Cuando estés listo, pulsa <strong>Enviar Pedido por WhatsApp</strong> y Jhon recibirá tu lista al instante con todos los detalles.</p>
-                        </div>
-                    </div>
-
-                    <!-- Pregunta 2 -->
-                    <div class="faq-item" data-faq="2">
-                        <button class="faq-question" aria-expanded="false">
-                            <span class="faq-question-text">¿En qué moneda se muestran los precios?</span>
-                            <span class="faq-chevron">▼</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>Los precios se muestran en <strong>dólares (USD)</strong> y también en <strong>bolívares (Bs)</strong> en tiempo real. La conversión se calcula automáticamente usando la tasa de cambio visible en el banner superior del encabezado.</p>
-                        </div>
-                    </div>
-
-                    <!-- Pregunta 3 -->
-                    <div class="faq-item" data-faq="3">
-                        <button class="faq-question" aria-expanded="false">
-                            <span class="faq-question-text">¿Cómo se actualiza la tasa de cambio?</span>
-                            <span class="faq-chevron">▼</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>El administrador de la app puede actualizar la tasa de cambio desde el <strong>Panel Administrador</strong>, al que se accede con un <em>triple-clic sobre el logo</em> de la aplicación. Los cambios se reflejan de inmediato en todos los precios y en el total del carrito.</p>
-                        </div>
-                    </div>
-
-                    <!-- Pregunta 4 -->
-                    <div class="faq-item" data-faq="4">
-                        <button class="faq-question" aria-expanded="false">
-                            <span class="faq-question-text">¿Puedo instalar la app en mi celular?</span>
-                            <span class="faq-chevron">▼</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>¡Sí! <strong>Compras con Jhon</strong> es una PWA (Progressive Web App). En Android, abre la app en Chrome y selecciona <em>"Agregar a pantalla de inicio"</em>. En iPhone, usa Safari y pulsa <em>"Compartir → Agregar a inicio"</em>. Así la tendrás como si fuera una app nativa.</p>
-                        </div>
-                    </div>
-
-                    <!-- Pregunta 5 -->
-                    <div class="faq-item" data-faq="5">
-                        <button class="faq-question" aria-expanded="false">
-                            <span class="faq-question-text">¿Qué hago si un producto no aparece disponible?</span>
-                            <span class="faq-chevron">▼</span>
-                        </button>
-                        <div class="faq-answer">
-                            <p>Si el producto que buscas no está en el catálogo, puedes mencionarlo directamente en el mensaje de WhatsApp al confirmar tu pedido. Jhon revisará la disponibilidad y te responderá con el precio y tiempo de entrega estimado.</p>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Scripts -->
+    <script src="js/config.js"></script>
     <script src="js/products.js"></script>
     <script src="js/pricing.js"></script>
+    <script src="js/rates.js"></script>
     <script src="js/cart.js"></script>
     <script src="js/app.js"></script>
-    <!-- Scripts modales: Acerca de y FAQ -->
-    <script>
-    (function () {
-        /* ── Helpers ─────────────────────────────────────── */
-        function openModal(overlayId) {
-            document.getElementById(overlayId).classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-        function closeModal(overlayId) {
-            document.getElementById(overlayId).classList.remove('active');
-            document.body.style.overflow = '';
-        }
-
-        /* ── Acerca de ───────────────────────────────────── */
-        document.getElementById('aboutNavBtn').addEventListener('click', function () {
-            openModal('aboutOverlay');
-        });
-        document.getElementById('aboutCloseBtn').addEventListener('click', function () {
-            closeModal('aboutOverlay');
-        });
-        document.getElementById('aboutOverlay').addEventListener('click', function (e) {
-            if (e.target === this) closeModal('aboutOverlay');
-        });
-
-        /* ── FAQ ─────────────────────────────────────────── */
-        document.getElementById('faqNavBtn').addEventListener('click', function () {
-            openModal('faqOverlay');
-        });
-        document.getElementById('faqCloseBtn').addEventListener('click', function () {
-            closeModal('faqOverlay');
-        });
-        document.getElementById('faqOverlay').addEventListener('click', function (e) {
-            if (e.target === this) closeModal('faqOverlay');
-        });
-
-        /* ── Acordeón FAQ ────────────────────────────────── */
-        document.querySelectorAll('.faq-question').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var item = this.closest('.faq-item');
-                var isOpen = item.classList.contains('open');
-                // Cerrar todos
-                document.querySelectorAll('.faq-item').forEach(function (i) {
-                    i.classList.remove('open');
-                    i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
-                });
-                // Abrir el pulsado si estaba cerrado
-                if (!isOpen) {
-                    item.classList.add('open');
-                    btn.setAttribute('aria-expanded', 'true');
-                }
-            });
-        });
-
-        /* ── Cerrar con Escape ───────────────────────────── */
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeModal('aboutOverlay');
-                closeModal('faqOverlay');
-            }
-        });
-    })();
-    </script>
 </body>
 </html>

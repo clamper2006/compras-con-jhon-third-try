@@ -1,0 +1,120 @@
+/* ─── Motion: entrada, reveals y microinteracciones ────────────────────────── */
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes line-up {
+    from { transform: translateY(105%); }
+    to   { transform: translateY(0); }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* Hero: secuencia de entrada */
+.hero-eyebrow {
+    animation: fade-in 600ms var(--ease-out-expo) both;
+}
+
+.hero-title .line > span {
+    animation: line-up 900ms var(--ease-out-expo) both;
+}
+
+.hero-title .line:nth-child(1) > span { animation-delay: 80ms; }
+.hero-title .line:nth-child(2) > span { animation-delay: 200ms; }
+
+.hero-sub {
+    animation: rise-in 700ms var(--ease-out-expo) 340ms both;
+}
+
+.hero-actions {
+    animation: rise-in 700ms var(--ease-out-expo) 440ms both;
+}
+
+.hero-rate {
+    animation: rise-in 700ms var(--ease-out-expo) 540ms both;
+}
+
+/* Cards: reveal al hacer scroll */
+.card {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+        opacity 600ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+        transform 600ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+        box-shadow var(--dur-micro) var(--ease-out-expo);
+}
+
+.card.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (hover: hover) {
+    .card.is-visible:hover {
+        transform: translateY(-3px);
+    }
+}
+
+/* Secciones: aparición suave */
+.how-step {
+    animation: rise-in 600ms var(--ease-out-expo) both;
+}
+
+.how-step:nth-child(1) { animation-delay: 0ms; }
+.how-step:nth-child(2) { animation-delay: 90ms; }
+.how-step:nth-child(3) { animation-delay: 180ms; }
+
+/* Carrito: items entran escalonados */
+.cart-item {
+    animation: rise-in 320ms var(--ease-out-expo) both;
+}
+
+.cart-item:nth-child(1) { animation-delay: 0ms; }
+.cart-item:nth-child(2) { animation-delay: 40ms; }
+.cart-item:nth-child(3) { animation-delay: 80ms; }
+.cart-item:nth-child(4) { animation-delay: 120ms; }
+.cart-item:nth-child(5) { animation-delay: 160ms; }
+.cart-item:nth-child(n+6) { animation-delay: 200ms; }
+
+/* Badge del carrito: rebote al cambiar */
+.cart-badge.is-bump {
+    animation: bump 320ms var(--ease-out-expo);
+}
+
+@keyframes bump {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.35); }
+    100% { transform: scale(1); }
+}
+
+/* Reduced motion: todo quieto */
+@media (prefers-reduced-motion: reduce) {
+    .hero-eyebrow,
+    .hero-title .line > span,
+    .hero-sub,
+    .hero-actions,
+    .hero-rate,
+    .card,
+    .how-step,
+    .cart-item {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .pulse-dot,
+    .rate-pill[data-state="live"] .rate-dot {
+        animation: none !important;
+    }
+}

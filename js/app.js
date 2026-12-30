@@ -1,298 +1,488 @@
-// ─── App principal ────────────────────────────────────────────────────────────
+// ─── App: render, filtros, modales y carrito ─────────────────────────────────
 
-class App {
-    constructor() {
-        this.currentCategory = 'all';
-        this._logoClicks = 0;
-        this._logoTimer  = null;
-        this.init();
+(function (global) {
+    'use strict';
+
+    const CFG = global.APP_CONFIG;
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    const CATEGORY_SLUG = {
+        'Básicos': 'basicos',
+        'Proteínas': 'proteinas',
+        'Refrigerados': 'refrigerados',
+        'Limpieza': 'limpieza',
+        'Snacks': 'snacks',
+    };
+
+    const CATEGORIES = ['all', 'Básicos', 'Proteínas', 'Refrigerados', 'Limpieza', 'Snacks'];
+
+    const state = {
+        category: 'all',
+        query: '',
+        lastAdded: null,
+    };
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
-    init() {
-        this.renderProducts();
-        this.setupEventListeners();
-        cart.updateUI();
-        this.checkInstallPrompt();
-        this.fetchBCVRate();
+    function slug(category) {
+        return CATEGORY_SLUG[category] || 'basicos';
+    }
+    function monogram(name) {
+        const words = String(name).replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return '?';
+        if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+        return (words[0][0] + words[1][0]).toUpperCase();
     }
 
-    // ── Obtener tasa BCV desde API y actualizar banner ───────────────────────
-    async fetchBCVRate() {
-        try {
-            const res  = await fetch('https://bcv-api.rafnixg.dev/rates/');
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
+    function debounce(fn, ms) {
+        let t;
+        return (...args) => {
+            clearTimeout(t);
+            t = setTimeout(() => fn(...args), ms);
+        };
+    }
 
-            // La API devuelve { rates: { USD: number } } o { USD: number }
-            const raw = data?.rates?.USD ?? data?.USD ?? null;
-            if (!raw || isNaN(parseFloat(raw))) throw new Error('Tasa USD no encontrada en la respuesta');
+    // ── Tasa: pill del header y hero ─────────────────────────────────────────
+    function renderRate(rate) {
+        const pill = $('#ratePill');
+        const text = $('#rateText');
+        const dot = $('#rateDot');
+        const heroRate = $('#heroRateValue');
+        const heroDate = $('#heroRateDate');
+        const heroBadge = $('#heroRateBadge');
 
-            setExchangeRate(raw);
-            this.showExchangeRateBanner();
-        } catch (err) {
-            console.warn('⚠️ No se pudo obtener la tasa BCV; usando valor guardado.', err);
-            this.showExchangeRateBanner();
+        if (!pill || !text) return;
+
+        const value = rate.usd.toFixed(2).replace('.', ',');
+        const date = rate.effectiveDate ? RateService.shortDate(rate.effectiveDate) : '—';
+
+        text.textContent = `Bs ${value} · ${date}`;
+        pill.dataset.state = rate.source === 'api' && !rate.stale ? 'live' : (rate.source === 'emergency' ? 'off' : 'stale');
+        pill.setAttribute('aria-label', `Tasa BCV: ${value} bolívares por dólar, fecha valor ${date}`);
+
+        if (dot) dot.dataset.state = pill.dataset.state;
+
+        if (heroRate) heroRate.textContent = `Bs ${value}`;
+        if (heroDate) heroDate.textContent = date;
+        if (heroBadge) {
+            heroBadge.textContent = rate.source === 'emergency'
+                ? 'Sin conexión'
+                : (rate.stale ? 'Última conocida' : 'Tasa oficial BCV');
+            heroBadge.dataset.state = pill.dataset.state;
         }
     }
 
-    // ── Mostrar tasa activa en el banner ─────────────────────────────────────
-    showExchangeRateBanner() {
-        const el = document.getElementById('rateBanner');
-        if (el) el.textContent = `Tasa oficial BCV del día: 1 USD = ${getExchangeRate().toFixed(2)} Bs`;
+    // ── Grid de productos ────────────────────────────────────────────────────
+    function getFiltered() {
+        let list = products;
+        if (state.category !== 'all') {
+            list = list.filter((p) => p.category === state.category);
+        }
+        if (state.query.trim()) {
+            const q = state.query.trim().toLowerCase();
+            list = list.filter((p) =>
+                p.name.toLowerCase().includes(q) ||
+                p.description.toLowerCase().includes(q) ||
+                p.category.toLowerCase().includes(q)
+            );
+        }
+        return list;
     }
 
-    // ── Renderizar grid de productos ─────────────────────────────────────────
-    renderProducts(category = 'all') {
-        const grid = document.getElementById('productsGrid');
-        const list = getProductsByCategory(category);
+    function cardTemplate(product) {
+        const mono = product.mono || monogram(product.name);
+        const { usd } = calcPrice(product);
+        const bs = RateService.toBs(usd);
+        const cat = slug(product.category);
+        const inCart = Cart.getItems().find((i) => i.id === product.id);
+        const qty = inCart ? inCart.quantity : 0;
 
-        if (list.length === 0) {
-            grid.innerHTML = `
-                <div style="grid-column:1/-1;text-align:center;padding:3rem;color:white;">
-                    <p style="font-size:1.5rem;margin-bottom:.5rem;">😕 No hay productos</p>
-                    <p>No se encontraron productos en esta categoría</p>
-                </div>`;
-            return;
-        }
-
-        grid.innerHTML = list.map(p => {
-            const { usd, bs } = calcPrice(p);
-            return `
-            <div class="product-card" data-id="${p.id}">
-                <div class="product-image">${p.image}</div>
-                <div class="product-info">
-                    <div class="product-category">${p.category}</div>
-                    <h3 class="product-name">${p.name}</h3>
-                    <p class="product-description">${p.description}</p>
-                    <div class="product-footer">
-                        <div class="price-block">
-                            <span class="product-price">$${usd.toFixed(2)}</span>
-                            <span class="product-price-bs">Bs ${bs.toFixed(2)}</span>
-                        </div>
-                        <button class="btn-add-to-cart" onclick="app.addToCart(${p.id})">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 5v14M5 12h14"/>
-                            </svg>
-                            Agregar
-                        </button>
-                    </div>
+        return `
+            <article class="card" data-id="${product.id}" data-category="${cat}">
+                <div class="card-media" data-cat="${cat}">
+                    <span class="card-mono" aria-hidden="true">${escapeHtml(product.mono || monogram(product.name))}</span>
+                    ${qty ? `<span class="card-qty" aria-label="${qty} en el carrito">${qty}</span>` : ''}
                 </div>
-            </div>`;
+                <div class="card-body">
+                    <h3 class="card-name">${escapeHtml(product.name)}</h3>
+                    <p class="card-desc">${escapeHtml(product.description)}</p>
+                    <div class="card-price">
+                        <span class="price-usd">${RateService.formatUsd(usd)}</span>
+                        <span class="price-bs" data-bs-for="${product.id}">${RateService.formatBs(bs)}</span>
+                    </div>
+                    <button class="add-btn" type="button" data-add="${product.id}" aria-label="Agregar ${escapeHtml(product.name)} al carrito">
+                        <svg class="icon-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </button>
+                </div>
+            </article>
+        `;
+    }
+
+    function renderProducts() {
+        const grid = $('#productsGrid');
+        const empty = $('#emptyState');
+        const count = $('#resultCount');
+        if (!grid) return;
+
+        const list = getFiltered();
+        grid.innerHTML = list.map(cardTemplate).join('');
+        grid.classList.toggle('is-empty', list.length === 0);
+
+        if (empty) empty.hidden = list.length !== 0;
+        if (count) {
+            count.textContent = list.length === 1
+                ? '1 producto'
+                : `${list.length} productos`;
+        }
+
+        observeReveals();
+    }
+
+    function refreshPrices() {
+        // Actualiza los Bs de las cards sin re-renderizar todo
+        $$('[data-bs-for]').forEach((el) => {
+            const id = Number(el.dataset.bsFor);
+            const product = getProductById(id);
+            if (!product) return;
+            const { usd } = calcPrice(product);
+            el.textContent = RateService.formatBs(RateService.toBs(usd));
+        });
+        renderCart();
+    }
+
+    // ── Chips de categoría ───────────────────────────────────────────────────
+    function renderChips() {
+        const wrap = $('#chips');
+        if (!wrap) return;
+        wrap.innerHTML = CATEGORIES.map((cat) => {
+            const label = cat === 'all' ? 'Todos' : cat;
+            const active = state.category === cat;
+            return `<button class="chip${active ? ' is-active' : ''}" type="button" role="tab" aria-selected="${active}" data-cat="${cat}">${label}</button>`;
         }).join('');
     }
 
-    // ── Agregar al carrito ───────────────────────────────────────────────────
-    addToCart(productId) {
-        const product = getProductById(productId);
-        if (product) {
-            const { usd, bs } = calcPrice(product);
-            cart.addItem({ ...product, price: usd, priceBS: bs });
-        }
-    }
+    // ── Carrito (drawer) ─────────────────────────────────────────────────────
+    function renderCart() {
+        const list = $('#cartItems');
+        const empty = $('#cartEmpty');
+        const footer = $('#cartFooter');
+        const badge = $('#cartBadge');
+        const totalUsd = $('#cartTotalUsd');
+        const totalBs = $('#cartTotalBs');
+        const count = Cart.count();
 
-    // ── Event listeners ──────────────────────────────────────────────────────
-    setupEventListeners() {
-        // Categorías
-        document.querySelectorAll('.category-btn').forEach(btn => {
-            btn.addEventListener('click', e => {
-                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
-                e.target.classList.add('active');
-                this.currentCategory = e.target.getAttribute('data-category');
-                this.renderProducts(this.currentCategory);
-            });
-        });
-
-        // Carrito
-        const cartSidebar = document.getElementById('cartSidebar');
-        const overlay     = document.getElementById('overlay');
-        const openCart    = () => { cartSidebar.classList.add('active'); overlay.classList.add('active'); document.body.style.overflow = 'hidden'; };
-        const closeCart   = () => { cartSidebar.classList.remove('active'); overlay.classList.remove('active'); document.body.style.overflow = ''; };
-
-        document.getElementById('cartBtn').addEventListener('click', openCart);
-        document.getElementById('bottomCartBtn').addEventListener('click', openCart);
-        document.getElementById('closeCartBtn').addEventListener('click', closeCart);
-        overlay.addEventListener('click', closeCart);
-        document.getElementById('checkoutBtn').addEventListener('click', () => cart.sendOrder());
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
-
-        // Triple-click en logo → panel admin
-        const logo = document.querySelector('.logo');
-        if (logo) {
-            logo.addEventListener('click', () => {
-                this._logoClicks++;
-                clearTimeout(this._logoTimer);
-                this._logoTimer = setTimeout(() => { this._logoClicks = 0; }, 600);
-                if (this._logoClicks >= 3) {
-                    this._logoClicks = 0;
-                    this.openAdminPanel();
-                }
-            });
+        if (badge) {
+            badge.textContent = count > 99 ? '99+' : String(count);
+            badge.hidden = count === 0;
         }
 
-        // Panel admin – guardar cambios
-        document.getElementById('adminSaveBtn')?.addEventListener('click', () => this.saveAdminChanges());
-        document.getElementById('adminCancelBtn')?.addEventListener('click', () => this.closeAdminPanel());
-        document.getElementById('adminMarginReset')?.addEventListener('click', () => {
-            document.getElementById('adminMarginInput').value = '';
-        });
-    }
+        if (!list) return;
 
-    // ── Panel Admin ──────────────────────────────────────────────────────────
-    openAdminPanel() {
-        const panel = document.getElementById('adminPanel');
-        if (!panel) return;
-        document.getElementById('adminRateInput').value = getExchangeRate();
-        const mo = getGlobalMarginOverride();
-        document.getElementById('adminMarginInput').value = mo !== null ? (mo * 100).toFixed(0) : '';
-        panel.classList.add('active');
-        document.getElementById('overlay').classList.add('active');
-    }
-
-    closeAdminPanel() {
-        document.getElementById('adminPanel')?.classList.remove('active');
-        const anyActive = document.getElementById('cartSidebar').classList.contains('active');
-        if (!anyActive) document.getElementById('overlay').classList.remove('active');
-    }
-
-    saveAdminChanges() {
-        const rateVal   = document.getElementById('adminRateInput').value;
-        const marginVal = document.getElementById('adminMarginInput').value;
-
-        let msg = [];
-        if (rateVal && setExchangeRate(rateVal))        msg.push(`✅ Tasa → ${parseFloat(rateVal).toFixed(2)} Bs`);
-        if (marginVal !== '') {
-            if (setGlobalMarginOverride(parseFloat(marginVal) / 100)) msg.push(`✅ Margen → ${marginVal}%`);
-        } else {
-            clearGlobalMarginOverride();
-            msg.push('✅ Márgenes por categoría restaurados');
+        const items = Cart.getItems();
+        if (!items.length) {
+            list.innerHTML = '';
+            if (empty) empty.hidden = false;
+            if (footer) footer.hidden = true;
+            return;
         }
 
-        this.closeAdminPanel();
-        this.renderProducts(this.currentCategory);
-        this.showExchangeRateBanner();
-        cart.showToast(msg.join(' | ') || '✅ Cambios guardados');
-        cart.updateUI();
+        if (empty) empty.hidden = true;
+        if (footer) footer.hidden = false;
+
+        list.innerHTML = items.map((item) => {
+            const lineUsd = item.priceUSD * item.quantity;
+            const lineBs = RateService.toBs(lineUsd);
+            return `
+                <li class="cart-item" data-id="${item.id}">
+                    <div class="cart-item-media" data-cat="${slug(item.category)}">
+                        <span aria-hidden="true">${escapeHtml(item.mono || monogram(item.name))}</span>
+                    </div>
+                    <div class="cart-item-info">
+                        <p class="cart-item-name">${escapeHtml(item.name)}</p>
+                        <p class="cart-item-price">${RateService.formatUsd(lineUsd)} <span>· ${RateService.formatBs(lineBs)}</span></p>
+                        <div class="qty" role="group" aria-label="Cantidad de ${escapeHtml(item.name)}">
+                            <button class="qty-btn" type="button" data-dec="${item.id}" aria-label="Quitar uno">−</button>
+                            <span class="qty-value">${item.quantity}</span>
+                            <button class="qty-btn" type="button" data-inc="${item.id}" aria-label="Agregar uno">+</button>
+                        </div>
+                    </div>
+                    <button class="cart-item-remove" type="button" data-remove="${item.id}" aria-label="Eliminar ${escapeHtml(item.name)}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </li>
+            `;
+        }).join('');
+
+        if (totalUsd) totalUsd.textContent = RateService.formatUsd(Cart.totalUSD());
+        if (totalBs) totalBs.textContent = RateService.formatBs(Cart.totalBS());
     }
 
-    // ── PWA install ──────────────────────────────────────────────────────────
-    checkInstallPrompt() {
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', e => {
-            e.preventDefault();
-            deferredPrompt = e;
-            this.showInstallButton(deferredPrompt);
+    function openCart() {
+        const drawer = $('#cartDrawer');
+        const scrim = $('#scrim');
+        if (!drawer) return;
+        drawer.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        if (scrim) scrim.hidden = false;
+        requestAnimationFrame(() => {
+            if (scrim) scrim.classList.add('is-open');
         });
-        window.addEventListener('appinstalled', () => {
-            cart.showToast('✅ App instalada correctamente');
-        });
+        document.body.classList.add('no-scroll');
+        const closeBtn = $('.cart-close', drawer);
+        if (closeBtn) closeBtn.focus();
     }
 
-    showInstallButton(deferredPrompt) {
-        if (localStorage.getItem('install-prompt-shown')) return;
+    function closeCart() {
+        const drawer = $('#cartDrawer');
+        const scrim = $('#scrim');
+        if (!drawer) return;
+        drawer.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        if (scrim) {
+            scrim.classList.remove('is-open');
+            setTimeout(() => { scrim.hidden = true; }, 300);
+        }
+        document.body.classList.remove('no-scroll');
+    }
+
+    // ── Modales ──────────────────────────────────────────────────────────────
+    let lastFocused = null;
+
+    function openModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        lastFocused = document.activeElement;
+        modal.hidden = false;
+        requestAnimationFrame(() => modal.classList.add('is-open'));
+        document.body.classList.add('no-scroll');
+        const focusable = modal.querySelector('button, [href], input, select, textarea');
+        if (focusable) focusable.focus();
+    }
+
+    function closeModal(modal) {
+        if (!modal) return;
+        modal.classList.remove('is-open');
         setTimeout(() => {
-            if (confirm('¿Deseas instalar "Compras con Jhon" en tu dispositivo?')) {
-                deferredPrompt?.prompt();
-                deferredPrompt?.userChoice.then(() => {
-                    localStorage.setItem('install-prompt-shown', 'true');
+            modal.hidden = true;
+            document.body.classList.remove('no-scroll');
+            if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+        }, 260);
+    }
+
+    function closeAllModals() {
+        $$('.modal.is-open').forEach(closeModal);
+    }
+
+    // ── Toast ────────────────────────────────────────────────────────────────
+    let toastTimer = null;
+    function toast(message) {
+        const el = $('#toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2200);
+    }
+
+    // ── Reveals ──────────────────────────────────────────────────────────────
+    let revealObserver = null;
+
+    function observeReveals() {
+        const reduce = global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !('IntersectionObserver' in global)) {
+            $$('.card').forEach((el) => el.classList.add('is-visible'));
+            return;
+        }
+        if (!revealObserver) {
+            revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        revealObserver.unobserve(entry.target);
+                    }
                 });
-            } else {
-                localStorage.setItem('install-prompt-shown', 'true');
+            }, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+        }
+        $$('.card:not(.is-visible)').forEach((el, i) => {
+            el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 60}ms`);
+            revealObserver.observe(el);
+        });
+    }
+
+    // ── Eventos ──────────────────────────────────────────────────────────────
+    function bindEvents() {
+        // Chips
+        const chips = $('#chips');
+        if (chips) {
+            chips.addEventListener('click', (e) => {
+                const btn = e.target.closest('.chip');
+                if (!btn) return;
+                state.category = btn.dataset.cat;
+                renderChips();
+                renderProducts();
+            });
+        }
+
+        // Buscador
+        const search = $('#searchInput');
+        if (search) {
+            search.addEventListener('input', debounce((e) => {
+                state.query = e.target.value;
+                renderProducts();
+            }, 120));
+            const clear = $('#searchClear');
+            if (clear) {
+                clear.addEventListener('click', () => {
+                    search.value = '';
+                    state.query = '';
+                    renderProducts();
+                    search.focus();
+                });
             }
-        }, 3000);
-    }
-}
-
-// ─── Tutorial de primer uso ────────────────────────────────────────────────────
-
-class Tutorial {
-    constructor() {
-        this.currentStep = 1;
-        this.overlay = document.getElementById('tutorialOverlay');
-        if (!this.overlay) return;
-
-        // Mostrar solo si no se ha completado
-        if (localStorage.getItem('ccj_tutorial_done')) {
-            this.overlay.classList.add('tut-hidden');
-            return;
         }
 
-        this._bindEvents();
-        document.body.style.overflow = 'hidden';
-    }
-
-    _bindEvents() {
-        document.getElementById('tutNext1')?.addEventListener('click',   () => this._step1Next());
-        document.getElementById('tutBack2')?.addEventListener('click',   () => this._goTo(1));
-        document.getElementById('tutNext2')?.addEventListener('click',   () => this._goTo(3));
-        document.getElementById('tutBack3')?.addEventListener('click',   () => this._goTo(2));
-        document.getElementById('tutFinish')?.addEventListener('click',  () => this.finish());
-    }
-
-    // ── Validar y avanzar desde el paso 1 ──────────────────────────────────────
-    _step1Next() {
-        const name  = document.getElementById('tutName').value.trim();
-        const phone = document.getElementById('tutPhone').value.trim();
-        const email = document.getElementById('tutEmail').value.trim();
-
-        if (!name || !phone || !email) {
-            cart.showToast('⚠️ Por favor, completa todos los campos.');
-            return;
+        // Grid: agregar al carrito (delegación)
+        const grid = $('#productsGrid');
+        if (grid) {
+            grid.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-add]');
+                if (!btn) return;
+                const id = Number(btn.dataset.add);
+                const product = getProductById(id);
+                if (!product) return;
+                Cart.add(product, 1);
+                btn.classList.add('is-added');
+                setTimeout(() => btn.classList.remove('is-added'), 900);
+                toast(`${product.name} agregado`);
+            });
         }
 
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            cart.showToast('⚠️ Ingresa un correo electrónico válido.');
-            return;
+        // Carrito: abrir/cerrar
+        const cartBtn = $('#cartBtn');
+        if (cartBtn) cartBtn.addEventListener('click', openCart);
+        const closeBtn = $('#cartClose');
+        if (closeBtn) closeBtn.addEventListener('click', closeCart);
+        const scrim = $('#scrim');
+        if (scrim) scrim.addEventListener('click', closeCart);
+
+        // Carrito: acciones
+        const cartItems = $('#cartItems');
+        if (cartItems) {
+            cartItems.addEventListener('click', (e) => {
+                const inc = e.target.closest('[data-inc]');
+                const dec = e.target.closest('[data-dec]');
+                const rem = e.target.closest('[data-remove]');
+                if (inc) Cart.increment(Number(inc.dataset.inc), 1);
+                if (dec) Cart.increment(Number(dec.dataset.dec), -1);
+                if (rem) Cart.remove(Number(rem.dataset.remove));
+            });
         }
 
-        localStorage.setItem('ccj_user_data', JSON.stringify({ name, phone, email }));
-        this._goTo(2);
-    }
+        const checkout = $('#checkoutBtn');
+        if (checkout) {
+            checkout.addEventListener('click', () => {
+                if (!Cart.count()) return;
+                Cart.checkout();
+            });
+        }
 
-    // ── Navegar a un paso ───────────────────────────────────────────────────────
-    _goTo(step) {
-        // Ocultar paso actual
-        document.getElementById(`tutStep${this.currentStep}`)?.classList.remove('active');
-        document.getElementById(`tutDot${this.currentStep}`)?.classList.remove('active');
+        const clearBtn = $('#clearCartBtn');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                if (!Cart.count()) return;
+                Cart.clear();
+                toast('Carrito vacío');
+            });
+        }
 
-        // Mostrar paso destino
-        this.currentStep = step;
-        document.getElementById(`tutStep${step}`)?.classList.add('active');
-        document.getElementById(`tutDot${step}`)?.classList.add('active');
+        // Modales
+        document.addEventListener('click', (e) => {
+            const opener = e.target.closest('[data-modal]');
+            if (opener) {
+                e.preventDefault();
+                openModal(opener.dataset.modal);
+                return;
+            }
+            const closer = e.target.closest('[data-close-modal]');
+            if (closer) {
+                closeModal(closer.closest('.modal'));
+                return;
+            }
+            if (e.target.classList && e.target.classList.contains('modal')) {
+                closeModal(e.target);
+            }
+        });
 
-        // Scroll al inicio del modal
-        this.overlay.querySelector('.tut-modal')?.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAllModals();
+                closeCart();
+            }
+        });
 
-    // ── Finalizar tutorial ──────────────────────────────────────────────────────
-    finish() {
-        localStorage.setItem('ccj_tutorial_done', 'true');
-        this.overlay.style.animation = 'none';
-        this.overlay.style.opacity   = '0';
-        this.overlay.style.transition = 'opacity .3s ease';
-
-        setTimeout(() => {
-            this.overlay.classList.add('tut-hidden');
-            document.body.style.overflow = '';
-
-            // Saludo personalizado si guardó nombre
-            try {
-                const userData = JSON.parse(localStorage.getItem('ccj_user_data') || '{}');
-                if (userData.name) {
-                    cart.showToast(`¡Bienvenido, ${userData.name}! 🛒`);
+        // Bottom nav
+        $$('.bottom-nav a').forEach((link) => {
+            link.addEventListener('click', (e) => {
+                const href = link.getAttribute('href');
+                if (href === '#cart') {
+                    e.preventDefault();
+                    openCart();
                 }
-            } catch (_) { /* silenciar errores de parse */ }
-        }, 300);
+            });
+        });
+
+        // Tutorial: se muestra una vez
+        const tutorialSeen = localStorage.getItem(CFG.tutorialKey);
+        if (!tutorialSeen) {
+            setTimeout(() => {
+                openModal('tutorialModal');
+                try { localStorage.setItem(CFG.tutorialKey, '1'); } catch (err) { /* noop */ }
+            }, 900);
+        }
     }
-}
 
-// ── Bootstrap ─────────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-    window.app = new App();
-    window.tutorial = new Tutorial();
-});
+    // ── Arranque ─────────────────────────────────────────────────────────────
+    function init() {
+        renderChips();
+        renderProducts();
+        renderCart();
+        bindEvents();
 
-if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./service-worker.js')
-        .then(r => console.log('✅ SW registrado:', r.scope))
-        .catch(e => console.log('❌ SW error:', e));
-}
+        RateService.subscribe((rate) => {
+            renderRate(rate);
+            refreshPrices();
+        });
+
+        Cart.subscribe(() => {
+            renderCart();
+            renderProducts();
+        });
+
+        RateService.init();
+        renderRate(RateService.getState());
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').catch(() => {});
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+    global.App = { openCart, closeCart, openModal, closeModal, toast };
+})(window);
