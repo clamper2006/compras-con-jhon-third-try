@@ -99,7 +99,6 @@
     }
 
     function cardTemplate(product) {
-        const mono = product.mono || monogram(product.name);
         const { usd } = calcPrice(product);
         const bs = RateService.toBs(usd);
         const cat = slug(product.category);
@@ -109,7 +108,7 @@
         return `
             <article class="card" data-id="${product.id}" data-category="${cat}">
                 <div class="card-media" data-cat="${cat}">
-                    <span class="card-mono" aria-hidden="true">${escapeHtml(product.mono || monogram(product.name))}</span>
+                    ${product.emoji ? `<span class="card-emoji" aria-hidden="true">${escapeHtml(product.emoji)}</span>` : `<span class="card-mono" aria-hidden="true">${escapeHtml(product.mono || monogram(product.name))}</span>`}
                     ${qty ? `<span class="card-qty" aria-label="${qty} en el carrito">${qty}</span>` : ''}
                 </div>
                 <div class="card-body">
@@ -205,7 +204,7 @@
             return `
                 <li class="cart-item" data-id="${item.id}">
                     <div class="cart-item-media" data-cat="${slug(item.category)}">
-                        <span aria-hidden="true">${escapeHtml(item.mono || monogram(item.name))}</span>
+                        ${(item.emoji || (getProductById(item.id) || {}).emoji) ? `<span class="cart-emoji" aria-hidden="true">${escapeHtml(item.emoji || getProductById(item.id).emoji)}</span>` : `<span aria-hidden="true">${escapeHtml(item.mono || monogram(item.name))}</span>`}
                     </div>
                     <div class="cart-item-info">
                         <p class="cart-item-name">${escapeHtml(item.name)}</p>

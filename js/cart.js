@@ -62,6 +62,7 @@
             items.push({
                 id: product.id,
                 name: product.name,
+                emoji: product.emoji || '',
                 mono: product.mono || '',
                 category: product.category,
                 priceUSD: usd,
