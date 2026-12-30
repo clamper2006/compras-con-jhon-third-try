@@ -1,11 +1,11 @@
 {
-  "name": "Compras con Jhon - Tu tienda de delivery local",
+  "name": "Compras con Jhon — Tu mercado, sin salir de casa",
   "short_name": "Compras con Jhon",
-  "description": "App de delivery local para compras rápidas y sencillas",
-  "start_url": "./index.html",
+  "description": "Mercado venezolano con precios en dólares y bolívares actualizados con la tasa oficial del BCV.",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#6366f1",
-  "theme_color": "#6366f1",
+  "background_color": "#FAF6EF",
+  "theme_color": "#0F1115",
   "orientation": "portrait-primary",
   "scope": "./",
   "lang": "es",
@@ -15,35 +15,28 @@
       "src": "assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "categories": ["shopping", "business"],
-  "screenshots": [],
-  "shortcuts": [
-    {
-      "name": "Ver Catálogo",
-      "short_name": "Catálogo",
-      "description": "Ver todos los productos disponibles",
-      "url": "./index.html",
-      "icons": [
-        {
-          "src": "assets/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
+      "purpose": "any"
     },
     {
-      "name": "Mi Carrito",
-      "short_name": "Carrito",
-      "description": "Ver productos en el carrito",
-      "url": "./index.html#cart",
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["shopping", "food"],
+  "shortcuts": [
+    {
+      "name": "Ver catálogo",
+      "short_name": "Catálogo",
+      "description": "Ver todos los productos disponibles",
+      "url": "./",
       "icons": [
         {
           "src": "assets/icon-192.png",

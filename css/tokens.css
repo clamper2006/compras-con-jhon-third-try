@@ -1,0 +1,74 @@
+/* ─── Tokens de diseño ───────────────────────────────────────────────────────
+   Color, tipografía, motion, radios y sombras. Todo lo demás los consume. */
+
+:root {
+    /* Color */
+    --ink: #0F1115;
+    --ink-soft: #3A3F4A;
+    --ink-mute: #6B7280;
+    --paper: #FAF6EF;
+    --surface: #FFFFFF;
+    --line: rgba(15, 17, 21, 0.08);
+    --line-strong: rgba(15, 17, 21, 0.16);
+
+    --accent: #FF5A1F;
+    --accent-ink: #C2410C;
+    --accent-soft: #FFE7DC;
+    --bs: #0E7490;
+    --bs-soft: #DDF3F8;
+    --ok: #15803D;
+    --warn: #B45309;
+    --danger: #B91C1C;
+
+    /* Tipografía */
+    --font-display: 'Bricolage Grotesque', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    --fs-xs: 0.75rem;
+    --fs-sm: 0.875rem;
+    --fs-base: 1rem;
+    --fs-lg: 1.125rem;
+    --fs-xl: 1.375rem;
+    --fs-2xl: 1.75rem;
+    --fs-3xl: 2.25rem;
+    --fs-hero: clamp(2.5rem, 9vw, 5.5rem);
+
+    /* Motion */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+    --dur-instant: 100ms;
+    --dur-micro: 200ms;
+    --dur-considered: 380ms;
+    --dur-reveal: 750ms;
+    --dur-scene: 1200ms;
+    --stagger-step: 60ms;
+
+    /* Formas */
+    --r-sm: 10px;
+    --r-md: 16px;
+    --r-lg: 22px;
+    --r-xl: 28px;
+    --r-pill: 999px;
+
+    --shadow-sm: 0 1px 2px rgba(15, 17, 21, 0.06);
+    --shadow-md: 0 8px 24px -12px rgba(15, 17, 21, 0.25);
+    --shadow-lg: 0 24px 60px -20px rgba(15, 17, 21, 0.35);
+
+    /* Layout */
+    --header-h: 64px;
+    --bottom-nav-h: 64px;
+    --max-w: 1180px;
+    --gutter: clamp(16px, 4vw, 32px);
+
+    /* Colores por categoría (tiles de producto) */
+    --cat-basicos-a: #FDE68A;
+    --cat-basicos-b: #F59E0B;
+    --cat-proteinas-a: #FECACA;
+    --cat-proteinas-b: #EF4444;
+    --cat-refrigerados-a: #BFDBFE;
+    --cat-refrigerados-b: #3B82F6;
+    --cat-limpieza-a: #A7F3D0;
+    --cat-limpieza-b: #10B981;
+    --cat-snacks-a: #DDD6FE;
+    --cat-snacks-b: #8B5CF6;
+}
