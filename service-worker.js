@@ -1,34 +1,40 @@
-// Service Worker para Compras con Jhon PWA — v2
-const CACHE_VERSION = 'v2.0.0';
+// ─── Service Worker · Compras con Jhon ───────────────────────────────────────
+// v3: red primero para todo lo del mismo origen (evita mezclar archivos viejos
+// de caché con HTML nuevo), caché como respaldo para uso sin internet.
+
+const CACHE_VERSION = 'v3.0.0';
 const CACHE_NAME = 'compras-con-jhon-' + CACHE_VERSION;
-const CACHE_DYNAMIC_NAME = 'compras-con-jhon-dynamic-' + CACHE_VERSION;
 
 // Base path dinámica: funciona tanto en localhost como en GitHub Pages
 const BASE_PATH = self.location.pathname.replace('/service-worker.js', '');
 
-// Archivos para precachear (rutas relativas a la base)
+// Archivos para precachear (rutas relativas a la base, con la misma versión
+// que usa index.html para que las URLs coincidan)
+const V = '?v=3';
 const STATIC_FILES = [
     BASE_PATH + '/',
     BASE_PATH + '/index.html',
-    BASE_PATH + '/css/tokens.css',
-    BASE_PATH + '/css/styles.css',
-    BASE_PATH + '/css/motion.css',
-    BASE_PATH + '/js/config.js',
-    BASE_PATH + '/js/rates.js',
-    BASE_PATH + '/js/pricing.js',
-    BASE_PATH + '/js/products.js',
-    BASE_PATH + '/js/cart.js',
-    BASE_PATH + '/js/app.js',
+    BASE_PATH + '/css/tokens.css' + V,
+    BASE_PATH + '/css/styles.css' + V,
+    BASE_PATH + '/css/motion.css' + V,
+    BASE_PATH + '/js/config.js' + V,
+    BASE_PATH + '/js/rates.js' + V,
+    BASE_PATH + '/js/pricing.js' + V,
+    BASE_PATH + '/js/products.js' + V,
+    BASE_PATH + '/js/cart.js' + V,
+    BASE_PATH + '/js/app.js' + V,
     BASE_PATH + '/manifest.json',
     BASE_PATH + '/assets/icon-192.png',
     BASE_PATH + '/assets/icon-512.png'
 ];
 
-// Instalación: precachear y activar de inmediato
+// Instalación: precachear saltando la caché HTTP y activar de inmediato
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(STATIC_FILES))
+            .then((cache) => cache.addAll(
+                STATIC_FILES.map((url) => new Request(url, { cache: 'reload' }))
+            ))
             .then(() => self.skipWaiting())
     );
 });
@@ -39,7 +45,7 @@ self.addEventListener('activate', (event) => {
         caches.keys()
             .then((names) => Promise.all(
                 names.map((name) => {
-                    if (name !== CACHE_NAME && name !== CACHE_DYNAMIC_NAME) {
+                    if (name !== CACHE_NAME) {
                         return caches.delete(name);
                     }
                 })
@@ -56,39 +62,13 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
 
-    // Navegación (HTML): red primero, caché como respaldo
-    if (request.mode === 'navigate') {
-        event.respondWith(networkFirst(request));
-        return;
-    }
-
-    // Estáticos: caché primero, red como respaldo
-    event.respondWith(cacheFirst(request));
+    event.respondWith(networkFirst(request));
 });
-
-async function cacheFirst(request) {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-
-    try {
-        const response = await fetch(request);
-        if (response && response.status === 200) {
-            const cache = await caches.open(CACHE_DYNAMIC_NAME);
-            cache.put(request, response.clone());
-        }
-        return response;
-    } catch (error) {
-        if (request.destination === 'document') {
-            const cache = await caches.open(CACHE_NAME);
-            return (await cache.match(BASE_PATH + '/index.html')) || Response.error();
-        }
-        return Response.error();
-    }
-}
 
 async function networkFirst(request) {
     try {
-        const response = await fetch(request);
+        // no-cache: revalida con el servidor para no servir archivos viejos
+        const response = await fetch(request, { cache: 'no-cache' });
         if (response && response.status === 200) {
             const cache = await caches.open(CACHE_NAME);
             cache.put(request, response.clone());
@@ -97,8 +77,13 @@ async function networkFirst(request) {
     } catch (error) {
         const cached = await caches.match(request);
         if (cached) return cached;
-        const cache = await caches.open(CACHE_NAME);
-        return (await cache.match(BASE_PATH + '/index.html')) || Response.error();
+        if (request.mode === 'navigate') {
+            const cache = await caches.open(CACHE_NAME);
+            const fallback = (await cache.match(BASE_PATH + '/index.html'))
+                || (await cache.match(BASE_PATH + '/'));
+            if (fallback) return fallback;
+        }
+        return Response.error();
     }
 }
 
